@@ -1,0 +1,18 @@
+{
+  "name": "source-asia-backend",
+  "version": "1.0.0",
+  "description": "Backend assignment - Rate-limited API + Product Catalog",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "node tests/test.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

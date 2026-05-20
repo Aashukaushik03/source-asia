@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Source Asia — API Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#1a1a1a;min-height:100vh}
+header{background:#fff;border-bottom:1px solid #e5e5e5;padding:1rem 2rem;display:flex;align-items:center;gap:12px}
+header h1{font-size:18px;font-weight:500}
+header span{font-size:13px;color:#888;background:#f0f0f0;padding:3px 10px;border-radius:20px}
+.container{max-width:900px;margin:0 auto;padding:2rem 1rem}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #e5e5e5;margin-bottom:1.5rem}
+.tab{padding:10px 20px;font-size:14px;border:none;background:none;cursor:pointer;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:4px 4px 0 0}
+.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500}
+.tab:hover:not(.active){color:#1a1a1a;background:#f9f9f9}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:500;color:#888;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:1rem}
+.metric{background:#f9f9f9;border-radius:8px;padding:1rem;text-align:center;border:1px solid #eee}
+.metric-label{font-size:12px;color:#888;margin-bottom:6px}
+.metric-value{font-size:24px;font-weight:500}
+.form-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.form-group{flex:1;min-width:130px}
+label{font-size:13px;color:#555;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;font-size:14px;padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;font-family:inherit;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:#888}
+textarea{resize:vertical;font-family:monospace;font-size:13px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+button{padding:9px 18px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;cursor:pointer;font-size:14px;font-family:inherit;transition:all .15s}
+button:hover{background:#f5f5f5}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn-primary:hover{background:#333}
+.response-box{background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:14px;font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;color:#333;margin-top:12px;display:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.s-200,.s-201{background:#e8f5e9;color:#2e7d32}
+.s-400,.s-404,.s-409,.s-429{background:#ffebee;color:#c62828}
+.user-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+.user-row:last-child{border:none}
+.uid{font-family:monospace;font-size:13px;min-width:120px}
+.bar{height:6px;background:#eee;border-radius:3px;flex:1}
+.bar-fill{height:6px;border-radius:3px;background:#1a1a1a;transition:width .3s}
+.bar-fill.maxed{background:#e53935}
+.stat-pill{font-size:12px;color:#888;white-space:nowrap}
+.stat-pill.danger{color:#e53935}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.product-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem;cursor:pointer;transition:border .15s}
+.product-card:hover{border-color:#aaa}
+.product-thumb{width:100%;height:80px;background:#f5f5f5;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:32px;color:#ccc}
+.product-name{font-size:14px;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-sku{font-size:12px;color:#888;margin-bottom:8px}
+.media-count{font-size:12px;color:#aaa;display:flex;gap:8px}
+.empty{text-align:center;padding:2.5rem;color:#aaa;font-size:14px}
+.detail-panel{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem;display:none}
+.detail-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.detail-title{font-size:16px;font-weight:500}
+.close-btn{background:none;border:none;cursor:pointer;font-size:20px;color:#aaa;padding:4px;line-height:1}
+.close-btn:hover{color:#333;background:none}
+.tag{display:inline-block;font-size:11px;background:#f0f0f0;border-radius:6px;padding:3px 8px;color:#666;margin-right:4px}
+.url-pill{display:inline-block;font-size:11px;background:#f5f5f5;border-radius:6px;padding:4px 8px;margin:3px;color:#555;word-break:break-all;font-family:monospace}
+.section-label{font-size:12px;color:#aaa;margin-bottom:6px;margin-top:12px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.pagination{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.server-status{display:flex;align-items:center;gap:6px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:#e53935}
+.dot.online{background:#43a047}
+</style>
+</head>
+<body>
+
+<header>
+  <i class="ti ti-api" style="font-size:22px"></i>
+  <h1>Source Asia — API Dashboard</h1>
+  <span>localhost:3000</span>
+  <div style="margin-left:auto" class="server-status">
+    <div class="dot" id="dot"></div>
+    <span id="server-status-text">Checking...</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('rate',this)"><i class="ti ti-shield"></i> Rate limiter</button>
+    <button class="tab" onclick="switchTab('products',this)"><i class="ti ti-package"></i> Product catalog</button>
+  </div>
+
+  <!-- RATE LIMITER -->
+  <div id="rate" class="panel active">
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Total sent</div><div class="metric-value" id="m-sent">0</div></div>
+      <div class="metric"><div class="metric-label">Accepted</div><div class="metric-value" style="color:#2e7d32" id="m-ok">0</div></div>
+      <div class="metric"><div class="metric-label">Rejected (429)</div><div class="metric-value" style="color:#e53935" id="m-rej">0</div></div>
+      <div class="metric"><div class="metric-label">Last status</div><div class="metric-value" id="m-last">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Send a request — POST /request</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>User ID</label>
+          <input id="r-uid" value="alice" placeholder="user_id"/>
+        </div>
+        <div class="form-group" style="flex:2">
+          <label>Payload (any JSON)</label>
+          <input id="r-payload" value='{"data":"hello"}' placeholder='{"key":"value"}'/>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="sendRequest()"><i class="ti ti-send"></i> Send request</button>
+        <button onclick="sendBurst()"><i class="ti ti-player-play"></i> Send 6 in a row (trigger rate limit)</button>
+        <button onclick="loadStats()"><i class="ti ti-refresh"></i> Refresh stats</button>
+      </div>
+      <div id="r-response" class="response-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Per-user stats — GET /stats</div>
+      <div id="stats-list"><div class="empty">No data yet — send some requests first</div></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="products" class="panel">
+    <div class="card">
+      <div class="card-title">Create product — POST /products</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name</label>
+          <input id="p-name" placeholder="Widget A"/>
+        </div>
+        <div class="form-group">
+          <label>SKU (unique)</label>
+          <input id="p-sku" placeholder="SKU-001"/>
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label>Image URLs (one per line)</label>
+        <textarea id="p-imgs" rows="3" placeholder="https://cdn.example.com/img-1.jpg&#10;https://cdn.example.com/img-2.jpg"></textarea>
+      </div>
+      <div style="margin-bottom:14px">
+        <label>Video URLs (one per line)</label>
+        <textarea id="p-vids" rows="2" placeholder="https://cdn.example.com/demo.mp4"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="createProduct()"><i class="ti ti-plus"></i> Create product</button>
+        <button onclick="seedProducts()"><i class="ti ti-database"></i> Seed 5 sample products</button>
+      </div>
+      <div id="p-response" class="response-box"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin:0">Product catalog <span class="tag" id="p-total">0 products</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="margin:0;font-size:13px;color:#888">Per page</label>
+          <select id="p-limit" onchange="pOffset=0;loadProducts()" style="width:70px">
+            <option>6</option><option>12</option><option>20</option>
+          </select>
+          <button onclick="loadProducts()" style="padding:8px 12px"><i class="ti ti-refresh"></i></button>
+        </div>
+      </div>
+      <div id="product-grid"><div class="empty">No products yet</div></div>
+      <div class="pagination" id="p-pagination"></div>
+    </div>
+
+    <div class="detail-panel" id="product-detail">
+      <div class="detail-header">
+        <div class="detail-title" id="d-name">—</div>
+        <button class="close-btn" onclick="closeDetail()">×</button>
+      </div>
+      <div style="margin-bottom:12px">
+        <span class="tag" id="d-sku"></span>
+        <span class="tag" style="font-family:monospace;font-size:10px" id="d-id"></span>
+      </div>
+      <div class="section-label">Images</div>
+      <div id="d-imgs"></div>
+      <div class="section-label">Videos</div>
+      <div id="d-vids"></div>
+
+      <div style="border-top:1px solid #f0f0f0;margin-top:16px;padding-top:16px">
+        <div class="card-title">Append media — POST /products/:id/media</div>
+        <div style="margin-bottom:8px">
+          <label>Image URLs (one per line)</label>
+          <textarea id="add-imgs" rows="2" placeholder="https://cdn.example.com/img-new.jpg"></textarea>
+        </div>
+        <div style="margin-bottom:12px">
+          <label>Video URLs (one per line)</label>
+          <textarea id="add-vids" rows="2" placeholder="https://cdn.example.com/video-new.mp4"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="appendMedia()"><i class="ti ti-plus"></i> Append media</button>
+          <span id="add-msg" style="font-size:13px;align-self:center;color:#888"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE = 'http://localhost:3000';
+let sent=0, ok=0, rej=0, currentProductId=null, pOffset=0;
+
+async function api(method, path, body) {
+  try {
+    const r = await fetch(BASE+path, {
+      method,
+      headers: {'Content-Type':'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const j = await r.json();
+    return {status: r.status, body: j};
+  } catch(e) {
+    return {status: 0, body: {error: 'Cannot reach server. Is npm start running?'}};
+  }
+}
+
+async function checkServer() {
+  const r = await api('GET', '/health');
+  const dot = document.getElementById('dot');
+  const txt = document.getElementById('server-status-text');
+  if (r.status === 200) {
+    dot.className = 'dot online';
+    txt.textContent = 'Server online';
+  } else {
+    dot.className = 'dot';
+    txt.textContent = 'Server offline';
+  }
+}
+
+function switchTab(t, el) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(t).classList.add('active');
+  el.classList.add('active');
+  if (t === 'products') loadProducts();
+  if (t === 'rate') loadStats();
+}
+
+function showRes(id, res) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.textContent = JSON.stringify(res.body, null, 2);
+}
+
+async function sendRequest() {
+  const uid = document.getElementById('r-uid').value.trim();
+  let p; try { p = JSON.parse(document.getElementById('r-payload').value); } catch { p = document.getElementById('r-payload').value; }
+  const res = await api('POST', '/request', {user_id: uid, payload: p});
+  sent++; if (res.status===201) ok++; else rej++;
+  document.getElementById('m-sent').textContent = sent;
+  document.getElementById('m-ok').textContent = ok;
+  document.getElementById('m-rej').textContent = rej;
+  const last = document.getElementById('m-last');
+  last.textContent = res.status;
+  last.className = 'badge s-'+res.status;
+  showRes('r-response', res);
+  loadStats();
+}
+
+async function sendBurst() {
+  const uid = document.getElementById('r-uid').value.trim() || 'alice';
+  const box = document.getElementById('r-response');
+  box.style.display = 'block';
+  box.textContent = 'Sending 6 requests...\n';
+  for (let i=1; i<=6; i++) {
+    const res = await api('POST', '/request', {user_id: uid, payload: {burst: i}});
+    sent++; if (res.status===201) ok++; else rej++;
+    box.textContent += `Request ${i}: ${res.status} — ${res.body.status || res.body.error}\n`;
+  }
+  document.getElementById('m-sent').textContent = sent;
+  document.getElementById('m-ok').textContent = ok;
+  document.getElementById('m-rej').textContent = rej;
+  loadStats();
+}
+
+async function loadStats() {
+  const res = await api('GET', '/stats');
+  if (res.status !== 200) return;
+  const stats = res.body.stats;
+  const keys = Object.keys(stats);
+  const list = document.getElementById('stats-list');
+  if (!keys.length) { list.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  list.innerHTML = keys.map(uid => {
+    const s = stats[uid];
+    const pct = Math.min(100, Math.round((s.accepted_in_current_window/5)*100));
+    const maxed = s.accepted_in_current_window >= 5;
+    return `<div class="user-row">
+      <span class="uid">${uid}</span>
+      <div class="bar"><div class="bar-fill${maxed?' maxed':''}" style="width:${pct}%"></div></div>
+      <span class="stat-pill">${s.accepted_in_current_window}/5 accepted</span>
+      <span class="stat-pill danger">${s.rejected_total} rejected</span>
+      <span class="stat-pill">resets in ${s.window_resets_in_seconds}s</span>
+    </div>`;
+  }).join('');
+}
+
+async function createProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  const sku = document.getElementById('p-sku').value.trim();
+  const imgs = document.getElementById('p-imgs').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+  const vids = document.getElementById('p-vids').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+  const res = await api('POST', '/products', {name, sku, image_urls: imgs, video_urls: vids});
+  showRes('p-response', res);
+  if (res.status === 201) {
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-sku').value = '';
+    document.getElementById('p-imgs').value = '';
+    document.getElementById('p-vids').value = '';
+    loadProducts();
+  }
+}
+
+async function seedProducts() {
+  const t = Date.now();
+  const seeds = [
+    {name:'Wireless Headphones', sku:`SEED-${t}-1`, image_urls:[`https://cdn.example.com/${t}/headphones-1.jpg`,`https://cdn.example.com/${t}/headphones-2.jpg`], video_urls:[`https://cdn.example.com/${t}/headphones-demo.mp4`]},
+    {name:'Mechanical Keyboard', sku:`SEED-${t}-2`, image_urls:[`https://cdn.example.com/${t}/keyboard-1.jpg`], video_urls:[]},
+    {name:'USB-C Hub',           sku:`SEED-${t}-3`, image_urls:[`https://cdn.example.com/${t}/hub-1.jpg`,`https://cdn.example.com/${t}/hub-2.jpg`], video_urls:[]},
+    {name:'Webcam 4K',           sku:`SEED-${t}-4`, image_urls:[`https://cdn.example.com/${t}/cam-1.jpg`], video_urls:[`https://cdn.example.com/${t}/cam-demo.mp4`]},
+    {name:'Desk Lamp LED',       sku:`SEED-${t}-5`, image_urls:[`https://cdn.example.com/${t}/lamp-1.jpg`,`https://cdn.example.com/${t}/lamp-2.jpg`], video_urls:[]},
+  ];
+  const box = document.getElementById('p-response');
+  box.style.display = 'block';
+  box.textContent = 'Seeding 5 products...';
+  for (const s of seeds) await api('POST', '/products', s);
+  box.textContent = '✅ 5 sample products created!';
+  loadProducts();
+}
+
+async function loadProducts() {
+  const limit = parseInt(document.getElementById('p-limit').value) || 6;
+  const res = await api('GET', `/products?limit=${limit}&offset=${pOffset}`);
+  if (res.status !== 200) return;
+  const {products, total, has_more} = res.body;
+  document.getElementById('p-total').textContent = `${total} product${total!==1?'s':''}`;
+  const grid = document.getElementById('product-grid');
+  if (!products.length) { grid.innerHTML='<div class="empty">No products yet — create one above</div>'; document.getElementById('p-pagination').innerHTML=''; return; }
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="viewProduct('${p.id}')">
+      <div class="product-thumb"><i class="ti ti-package" style="font-size:32px"></i></div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-sku">${p.sku}</div>
+      <div class="media-count"><span><i class="ti ti-photo"></i> ${p.image_count}</span><span><i class="ti ti-video"></i> ${p.video_count}</span></div>
+    </div>`).join('');
+  const pag = document.getElementById('p-pagination');
+  pag.innerHTML = '';
+  if (pOffset > 0) { const b=document.createElement('button'); b.innerHTML='← Prev'; b.onclick=()=>{pOffset=Math.max(0,pOffset-limit);loadProducts();}; pag.appendChild(b); }
+  if (has_more) { const b=document.createElement('button'); b.innerHTML='Next →'; b.onclick=()=>{pOffset+=limit;loadProducts();}; pag.appendChild(b); }
+}
+
+async function viewProduct(id) {
+  const res = await api('GET', `/products/${id}`);
+  if (res.status !== 200) return;
+  const p = res.body.product;
+  currentProductId = id;
+  document.getElementById('d-name').textContent = p.name;
+  document.getElementById('d-sku').textContent = 'SKU: ' + p.sku;
+  document.getElementById('d-id').textContent = 'ID: ' + p.id;
+  document.getElementById('d-imgs').innerHTML = p.image_urls.length ? p.image_urls.map(u=>`<span class="url-pill">${u}</span>`).join('') : '<span style="font-size:13px;color:#aaa">No images</span>';
+  document.getElementById('d-vids').innerHTML = p.video_urls.length ? p.video_urls.map(u=>`<span class="url-pill">${u}</span>`).join('') : '<span style="font-size:13px;color:#aaa">No videos</span>';
+  document.getElementById('add-imgs').value = '';
+  document.getElementById('add-vids').value = '';
+  document.getElementById('add-msg').textContent = '';
+  const detail = document.getElementById('product-detail');
+  detail.style.display = 'block';
+  detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function closeDetail() {
+  document.getElementById('product-detail').style.display = 'none';
+  currentProductId = null;
+}
+
+async function appendMedia() {
+  if (!currentProductId) return;
+  const imgs = document.getElementById('add-imgs').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+  const vids = document.getElementById('add-vids').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+  const res = await api('POST', `/products/${currentProductId}/media`, {image_urls: imgs, video_urls: vids});
+  const msg = document.getElementById('add-msg');
+  if (res.status === 200) {
+    msg.textContent = '✅ Media added!'; msg.style.color = '#2e7d32';
+    viewProduct(currentProductId); loadProducts();
+  } else {
+    msg.textContent = res.body.message || 'Error'; msg.style.color = '#e53935';
+  }
+}
+
+checkServer();
+setInterval(checkServer, 5000);
+setInterval(() => { if(document.getElementById('rate').classList.contains('active')) loadStats(); }, 5000);
+</script>
+</body>
+</html>
